@@ -162,6 +162,15 @@ test('los requisitos oficiales, multi-requisitos y los 6 cursos de 60% carrera c
   assert.equal(cursos.get('seminario-vida-profesional').creditosEtiqueta, 'Sin créditos');
   assert.equal(cursos.get('seminario-madurez').periodo, 12);
   assert.equal(cursos.get('seminario-madurez').creditosEtiqueta, 'Sin créditos');
+
+  // Correquisitos simetricos: Hombre Frente a la Vida <-> Padres, Doctrina <-> Vida Profesional, Etica <-> Madurez.
+  assert.equal(cursos.get('hombre-frente-vida').correquisitoId, 'seminario-padres');
+  assert.equal(cursos.get('seminario-padres').correquisitoId, 'hombre-frente-vida');
+  assert.equal(cursos.get('doctrina-social-iglesia').correquisitoId, 'seminario-vida-profesional');
+  assert.equal(cursos.get('seminario-vida-profesional').correquisitoId, 'doctrina-social-iglesia');
+  assert.equal(cursos.get('etica-profesional').correquisitoId, 'seminario-madurez');
+  assert.equal(cursos.get('seminario-madurez').correquisitoId, 'etica-profesional');
+  assert.equal(cursos.get('espanol').correquisitoId, '');
   assert.equal(cursos.get('ingles-1').periodo, 2);
   assert.equal(cursos.get('ingles-1').creditos, 6);
   assert.deepEqual(cursos.get('ingles-1').desbloquea.map((c) => c.id), ['ingles-2']);

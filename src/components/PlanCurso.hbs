@@ -9,6 +9,9 @@
   data-requisito-periodo="{{requisitoPeriodo}}"
   data-requisitos="{{requisitosJson}}"
   data-requisito-porcentaje="{{requisitoPorcentaje}}"
+  data-correquisito-id="{{correquisitoId}}"
+  data-correquisito-nombre="{{correquisitoNombre}}"
+  data-correquisito-periodo="{{correquisitoPeriodo}}"
   data-desbloquea="{{desbloqueaJson}}"
   data-nombre="{{nombre}}"
   {{#if esElectiva}}data-electiva="true"{{/if}}
@@ -42,11 +45,18 @@
     {{#if esPractica}}
     <p class="plan-curso__descripcion">{{descripcion}}</p>
     {{else}}
-    {{#if tieneRequisito}}
-    <span class="plan-curso__requisito">Req: {{requisitoNombre}}</span>
-    {{else}}
-    <span class="plan-curso__requisito plan-curso__requisito--libre">Sin requisito previo</span>
-    {{/if}}
+    <div class="plan-curso__pie">
+      {{#if tieneRequisito}}
+      <span class="plan-curso__requisito">Req: {{requisitoNombre}}</span>
+      {{else}}
+      {{#unless tieneCorrequisito}}
+      <span class="plan-curso__requisito plan-curso__requisito--libre">Sin requisito previo</span>
+      {{/unless}}
+      {{/if}}
+      {{#if tieneCorrequisito}}
+      <span class="plan-curso__correquisito">Junto con: {{correquisitoNombre}}</span>
+      {{/if}}
+    </div>
     {{/if}}
   </button>
 

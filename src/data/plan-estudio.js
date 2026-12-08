@@ -304,9 +304,16 @@ const practicaBase = {
     'Etapa culminante de la carrera donde aplicas tus conocimientos de finanzas, administración, negociación y desarrollo organizacional en un entorno empresarial real.',
 };
 
-// Índice de cursos para resolver nombres de requisitos y materias desbloqueadas sin duplicar datos.
+const correquisitosPares = [
+  ['hombre-frente-vida', 'seminario-padres'],
+  ['doctrina-social-iglesia', 'seminario-vida-profesional'],
+  ['etica-profesional', 'seminario-madurez'],
+];
+
+// Índice de cursos para resolver nombres de requisitos, correquisitos y materias desbloqueadas sin duplicar datos.
 const indiceCursos = new Map();
 const dependientesPorCurso = new Map();
+const correquisitoPorCurso = new Map();
 
 for (const periodo of periodosBase) {
   for (const curso of periodo.cursos) {
@@ -316,6 +323,22 @@ for (const periodo of periodosBase) {
       periodoRomano: periodo.romano,
     });
   }
+}
+
+for (const [idA, idB] of correquisitosPares) {
+  const cursoA = indiceCursos.get(idA);
+  const cursoB = indiceCursos.get(idB);
+  if (!cursoA || !cursoB) continue;
+  correquisitoPorCurso.set(idA, {
+    id: cursoB.id,
+    nombre: cursoB.nombre,
+    periodoRomano: cursoB.periodoRomano,
+  });
+  correquisitoPorCurso.set(idB, {
+    id: cursoA.id,
+    nombre: cursoA.nombre,
+    periodoRomano: cursoA.periodoRomano,
+  });
 }
 
 for (const periodo of periodosBase) {
@@ -361,6 +384,7 @@ export const periodos = periodosBase.map((periodo) => {
 
     const tieneRequisito = requisitos.length > 0 || requisitoPorcentaje > 0;
     const primerRequisito = requisitos[0] || null;
+    const correquisito = correquisitoPorCurso.get(curso.id) || null;
 
     return {
       id: curso.id,
@@ -381,6 +405,10 @@ export const periodos = periodosBase.map((periodo) => {
       tieneRequisitoPorcentaje: requisitoPorcentaje > 0,
       requisitoPorcentajeEtiqueta: requisitoPorcentaje > 0 ? `${requisitoPorcentaje}% carrera` : '',
       tieneRequisito,
+      correquisitoId: correquisito ? correquisito.id : '',
+      correquisitoNombre: correquisito ? correquisito.nombre : '',
+      correquisitoPeriodo: correquisito ? correquisito.periodoRomano : '',
+      tieneCorrequisito: Boolean(correquisito),
       desbloquea,
       tieneDesbloqueos: desbloquea.length > 0,
       cantidadDesbloquea: desbloquea.length,
@@ -414,6 +442,10 @@ export const practica = {
   tieneRequisitoPorcentaje: false,
   requisitoPorcentajeEtiqueta: '',
   tieneRequisito: true,
+  correquisitoId: '',
+  correquisitoNombre: '',
+  correquisitoPeriodo: '',
+  tieneCorrequisito: false,
   desbloquea: [],
   tieneDesbloqueos: false,
   cantidadDesbloquea: 0,

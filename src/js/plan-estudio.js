@@ -141,7 +141,10 @@ export function iniciarPlanEstudio() {
   const modalRequisito = document.getElementById('plan-modal-requisito');
   const modalBloqueDesbloquea = document.getElementById('plan-modal-bloque-desbloquea');
   const modalDesbloquea = document.getElementById('plan-modal-desbloquea');
+  const modalBloqueCorrequisito = document.getElementById('plan-modal-bloque-correquisito');
+  const modalCorrequisito = document.getElementById('plan-modal-correquisito');
   const modalToggle = document.getElementById('plan-modal-toggle');
+  const avisoEl = document.getElementById('plan-aviso');
 
   const tarjetas = Array.from(malla.querySelectorAll('.plan-curso'));
   const tarjetaPorId = new Map();
@@ -1099,6 +1102,16 @@ export function iniciarPlanEstudio() {
       modalBloqueDesbloquea.hidden = true;
     }
 
+    const correqNombre = tarjeta.dataset.correquisitoNombre;
+    if (modalBloqueCorrequisito && modalCorrequisito) {
+      if (correqNombre) {
+        modalBloqueCorrequisito.hidden = false;
+        modalCorrequisito.textContent = `Al llevar ${tarjeta.dataset.nombre} debes llevar también ${correqNombre}; al marcar una se selecciona automáticamente la otra.`;
+      } else {
+        modalBloqueCorrequisito.hidden = true;
+      }
+    }
+
     modalToggle.textContent = aprobada ? 'Quitar de aprobadas' : 'Marcar como aprobada';
     modalToggle.classList.toggle('plan-modal__toggle--aprobada', aprobada);
   }
@@ -1121,17 +1134,44 @@ export function iniciarPlanEstudio() {
     }
   }
 
+  let avisoTimer;
+  function mostrarAviso(mensaje) {
+    if (!avisoEl) return;
+    window.clearTimeout(avisoTimer);
+    avisoEl.textContent = mensaje;
+    avisoEl.hidden = false;
+    avisoTimer = window.setTimeout(() => {
+      avisoEl.hidden = true;
+    }, 4500);
+  }
+
   function alternarAprobacion(cursoId) {
-    if (esAprobada(cursoId)) {
-      delete avance[cursoId];
-    } else {
+    const tarjeta = tarjetaPorId.get(cursoId);
+    const correqId = tarjeta?.dataset.correquisitoId;
+    const marcando = !esAprobada(cursoId);
+
+    if (marcando) {
       avance[cursoId] = true;
+      if (correqId) avance[correqId] = true;
+    } else {
+      delete avance[cursoId];
+      if (correqId) delete avance[correqId];
     }
 
     guardarAvance(avance);
     actualizarEstadosTarjetas();
     aplicarFiltros();
-    redibujarLineas(esAprobada(cursoId) ? cursoId : false);
+    redibujarLineas(marcando ? cursoId : false);
+
+    if (correqId && tarjeta) {
+      const nombre = tarjeta.dataset.nombre;
+      const correqNombre = tarjeta.dataset.correquisitoNombre;
+      mostrarAviso(
+        marcando
+          ? `Al llevar ${nombre} también debes llevar ${correqNombre} (ambas marcadas).`
+          : `Se desmarcaron ${nombre} y ${correqNombre} porque deben llevarse juntas.`
+      );
+    }
 
     if (cursoModalId && tarjetaPorId.has(cursoModalId)) {
       refrescarModal(tarjetaPorId.get(cursoModalId));
