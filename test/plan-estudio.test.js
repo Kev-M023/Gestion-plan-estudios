@@ -11,21 +11,21 @@ test('la imagen de fondo del hero de plan de estudio existe en public/', () => {
   assert.ok(existsSync(resolve(raiz, 'public', resumen.heroImagen)), `no existe ${resumen.heroImagen}`);
 });
 
-test('el plan tiene 71 asignaturas (60 de carrera + 4 ingles + 4 seminarios + 3 coprogramaticas), 3 electivas y 208 creditos', () => {
+test('el plan tiene 72 asignaturas, 3 electivas y 208 creditos', () => {
   assert.equal(periodos.length, 12);
-  assert.equal(resumen.totalAsignaturas, 71);
+  assert.equal(resumen.totalAsignaturas, 72);
   assert.equal(resumen.totalElectivas, 3);
-  assert.equal(resumen.totalCursosAcademicos, 74);
+  assert.equal(resumen.totalCursosAcademicos, 75);
   assert.equal(resumen.totalCreditos, 208);
   assert.equal(timeline.length, 13);
   assert.equal(practica.periodo, 13);
   assert.equal(practica.esPractica, true);
 
   const periodosSeis = periodos.filter((p) => p.esSeisColumnas).map((p) => p.romano);
-  assert.deepEqual(periodosSeis, ['I', 'V', 'VI', 'IX', 'XI', 'XII']);
+  assert.deepEqual(periodosSeis, ['I', 'V', 'VI', 'IX', 'XI']);
 
   const periodosSiete = periodos.filter((p) => p.esSieteColumnas).map((p) => p.romano);
-  assert.deepEqual(periodosSiete, ['IV']);
+  assert.deepEqual(periodosSiete, ['IV', 'XII']);
 
   const periodosOcho = periodos.filter((p) => p.esOchoColumnas).map((p) => p.romano);
   assert.deepEqual(periodosOcho, ['II', 'III']);
@@ -52,7 +52,7 @@ test('todos los ids de asignaturas son unicos y cada requisito apunta a un perio
       );
     }
   }
-  assert.equal(totalAristas, 49);
+  assert.equal(totalAristas, 50);
 });
 
 test('los requisitos oficiales, multi-requisitos y los 6 cursos de 60% carrera coinciden con la malla UNICAH', () => {
@@ -192,11 +192,20 @@ test('los requisitos oficiales, multi-requisitos y los 6 cursos de 60% carrera c
   assert.equal(cursos.get('coprogramatica-3').periodo, 4);
   assert.equal(cursos.get('coprogramatica-3').creditosEtiqueta, 'Sin créditos');
   assert.deepEqual(cursos.get('coprogramatica-3').requisitosIds, []);
+
+  // Trabajo Educativo Social en periodo XII sin creditos, abierto por Doctrina Social de la Iglesia (XI).
+  assert.equal(cursos.get('trabajo-educativo-social').periodo, 12);
+  assert.equal(cursos.get('trabajo-educativo-social').creditosEtiqueta, 'Sin créditos');
+  assert.deepEqual(cursos.get('trabajo-educativo-social').requisitosIds, ['doctrina-social-iglesia']);
+  assert.deepEqual(
+    cursos.get('doctrina-social-iglesia').desbloquea.map((c) => c.id),
+    ['trabajo-educativo-social']
+  );
 });
 
 test('getPageContext entrega planEstudio de Gestion y los datos del sitio', () => {
   const ctx = getPageContext('/pagina-03-plan-estudio.html');
-  assert.equal(ctx.planEstudio.resumen.totalAsignaturas, 71);
+  assert.equal(ctx.planEstudio.resumen.totalAsignaturas, 72);
   assert.equal(ctx.sitio.nombre, 'Gestión Estratégica de Empresas · UNICAH');
   assert.equal(ctx.menu, undefined);
 });

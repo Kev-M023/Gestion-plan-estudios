@@ -46,6 +46,7 @@ const COLOR_POR_ORIGEN = {
   'ingles-1': 'turquesa',
   'ingles-2': 'azul',
   'ingles-3': 'indigo',
+  'doctrina-social-iglesia': 'turquesa',
 };
 
 const CLAVES_COLOR = Object.keys(COLORES_ARISTA);
@@ -100,7 +101,7 @@ export function iniciarPlanEstudio() {
   const malla = document.getElementById('plan-malla');
   if (!malla) return;
 
-  const totalAsignaturas = Number(malla.dataset.totalAsignaturas) || 71;
+  const totalAsignaturas = Number(malla.dataset.totalAsignaturas) || 72;
   const totalElectivas = Number(malla.dataset.totalElectivas) || 3;
   const totalCursosAcademicos = Number(malla.dataset.totalCursosAcademicos) || totalAsignaturas + totalElectivas;
   const totalCreditos = Number(malla.dataset.totalCreditos) || 208;
@@ -1140,7 +1141,7 @@ export function iniciarPlanEstudio() {
         ? 'Seminario · Sin créditos académicos'
         : nombre.startsWith('Coprogramática')
           ? 'Actividad coprogramática · Sin créditos académicos'
-          : 'Sin créditos académicos';
+          : 'Requisito institucional · Sin créditos académicos';
     } else {
       modalCreditos.textContent = `${tarjeta.dataset.creditos} créditos académicos`;
     }

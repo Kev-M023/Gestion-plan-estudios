@@ -1,5 +1,5 @@
 // Datos oficiales del Plan de Estudio de Licenciatura en Gestión Estratégica de Empresas UNICAH.
-// Fuente: malla curricular oficial UNICAH (71 asignaturas: 60 de carrera + 4 módulos de inglés + 4 seminarios + 3 coprogramáticas, más 3 electivas en 12 períodos + Período XIII Práctica Profesional Supervisada).
+// Fuente: malla curricular oficial UNICAH (72 asignaturas: 60 de carrera + 4 módulos de inglés + 4 seminarios + 3 coprogramáticas + Trabajo Educativo Social, más 3 electivas en 12 períodos + Período XIII Práctica Profesional Supervisada).
 // Editar aquí actualiza automáticamente la página, contadores, requisitos y pruebas.
 
 const periodosBase = [
@@ -291,6 +291,12 @@ const periodosBase = [
       },
       { id: 'etica-profesional', nombre: 'Ética Profesional', creditos: 3, requisitoPorcentaje: 60 },
       { id: 'seminario-madurez', nombre: 'Seminario de Madurez', creditos: 0 },
+      {
+        id: 'trabajo-educativo-social',
+        nombre: 'Trabajo Educativo Social',
+        creditos: 0,
+        requisitosIds: ['doctrina-social-iglesia'],
+      },
     ],
   },
 ];
