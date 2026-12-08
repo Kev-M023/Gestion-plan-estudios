@@ -1,0 +1,165 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { existsSync } from 'node:fs';
+import { resolve } from 'node:path';
+import getPageContext from '../src/data/index.js';
+import { periodos, practica, resumen, timeline } from '../src/data/plan-estudio.js';
+
+const raiz = resolve(import.meta.dirname, '..');
+
+test('la imagen de fondo del hero de plan de estudio existe en public/', () => {
+  assert.ok(existsSync(resolve(raiz, 'public', resumen.heroImagen)), `no existe ${resumen.heroImagen}`);
+});
+
+test('el plan oficial tiene 60 asignaturas con creditos, 3 electivas en 12 periodos y 184 creditos academicos', () => {
+  assert.equal(periodos.length, 12);
+  assert.equal(resumen.totalAsignaturas, 60);
+  assert.equal(resumen.totalElectivas, 3);
+  assert.equal(resumen.totalCursosAcademicos, 63);
+  assert.equal(resumen.totalCreditos, 184);
+  assert.equal(timeline.length, 13);
+  assert.equal(practica.periodo, 13);
+  assert.equal(practica.esPractica, true);
+
+  // Periodos III, VI y IX contienen 6 tarjetas por las Electivas I, II y III.
+  const periodosSeis = periodos.filter((p) => p.esSeisColumnas).map((p) => p.romano);
+  assert.deepEqual(periodosSeis, ['III', 'VI', 'IX']);
+});
+
+test('todos los ids de asignaturas son unicos y cada requisito apunta a un periodo anterior', () => {
+  const mapa = new Map();
+  for (const periodo of periodos) {
+    for (const curso of periodo.cursos) {
+      assert.ok(!mapa.has(curso.id), `id duplicado: ${curso.id}`);
+      mapa.set(curso.id, curso);
+    }
+  }
+
+  let totalAristas = 0;
+  for (const curso of mapa.values()) {
+    for (const reqId of curso.requisitosIds) {
+      totalAristas += 1;
+      const req = mapa.get(reqId);
+      assert.ok(req, `requisito inexistente "${reqId}" en ${curso.id}`);
+      assert.ok(
+        req.periodo < curso.periodo,
+        `requisito "${req.id}" (periodo ${req.periodo}) debe ser anterior a "${curso.id}" (periodo ${curso.periodo})`
+      );
+    }
+  }
+  assert.equal(totalAristas, 46);
+});
+
+test('los requisitos oficiales, multi-requisitos y los 6 cursos de 60% carrera coinciden con la malla UNICAH', () => {
+  const cursos = new Map(periodos.flatMap((p) => p.cursos).map((c) => [c.id, c]));
+
+  // Abanico oficial de Matematicas (I): incluye Matematicas Financiera (IV) y Microeconomia (VI), no Ciencias y Tecnologia.
+  assert.deepEqual(
+    cursos.get('matematicas').desbloquea.map((c) => c.id),
+    ['contabilidad-1', 'pre-calculo', 'estadistica-1', 'matematicas-financiera', 'microeconomia']
+  );
+  assert.deepEqual(cursos.get('ciencias-tecnologia').requisitosIds, []);
+
+  // Abanico completo de Estadistica I (III) por el corredor izquierdo hasta Control Estadistico (X).
+  assert.deepEqual(
+    cursos.get('estadistica-1').desbloquea.map((c) => c.id),
+    [
+      'metodos-tecnicas-investigacion',
+      'estadistica-2',
+      'investigacion-mercados-1',
+      'ingenieria-metodos-1',
+      'control-estadistico-calidad',
+    ]
+  );
+
+  // Abanico de Administracion I (III) y salto de Administracion II (IV) -> Negociacion Internacionales (VIII).
+  assert.deepEqual(
+    cursos.get('administracion-1').desbloquea.map((c) => c.id),
+    [
+      'administracion-2',
+      'psicologia-empresarial',
+      'mercadotecnia-1',
+      'administracion-recursos-humanos',
+      'legislacion-empresarial',
+    ]
+  );
+  assert.deepEqual(
+    cursos.get('administracion-2').desbloquea.map((c) => c.id),
+    ['negociacion-internacional-franquicias']
+  );
+
+  // Doble requisito 1: Administracion Financiera I (V) <- Contabilidad Administrativa I (IV) + Matematicas Financiera (IV).
+  assert.deepEqual(cursos.get('administracion-financiera-1').requisitosIds, [
+    'contabilidad-administrativa-1',
+    'matematicas-financiera',
+  ]);
+
+  // Doble requisito 2: Control Estadistico de la Calidad (X) <- Estadistica I (III) + Gestion de la Calidad Total (IX).
+  assert.deepEqual(cursos.get('control-estadistico-calidad').requisitosIds, [
+    'estadistica-1',
+    'gestion-calidad-total',
+  ]);
+
+  // Abanico oficial de Administracion Financiera II (VI): 8 asignaturas (incluye Finanzas Publicas en VIII).
+  assert.deepEqual(
+    cursos.get('administracion-financiera-2').desbloquea.map((c) => c.id),
+    [
+      'mercados-financieros',
+      'finanzas-publicas',
+      'administracion-instituciones-financieras',
+      'planeacion-estrategica',
+      'gestion-estrategica-agroindustrias',
+      'tecnicas-estrategias-negociacion',
+      'gestion-estrategica-pymes',
+      'gestion-estrategica-empresas',
+    ]
+  );
+
+  // Relaciones de Trabajo (VI) no abre Comportamiento Humano (VII); Legislacion (VI) abre Proteccion y Riesgo (VIII).
+  assert.deepEqual(cursos.get('comportamiento-humano-desarrollo-organizacional').requisitosIds, []);
+  assert.deepEqual(cursos.get('proteccion-riesgo-empresarial').requisitosIds, ['legislacion-empresarial']);
+
+  // Investigacion de Mercados I (VI) -> Ventas (VII) + Publicidad I (VIII); Ventas y Macroeconomia no abren otras clases.
+  assert.deepEqual(
+    cursos.get('investigacion-mercados-1').desbloquea.map((c) => c.id),
+    ['ventas', 'publicidad-1']
+  );
+  assert.deepEqual(cursos.get('ventas').desbloquea, []);
+  assert.deepEqual(cursos.get('macroeconomia').desbloquea, []);
+  assert.deepEqual(cursos.get('finanzas-publicas').requisitosIds, ['administracion-financiera-2']);
+  assert.deepEqual(cursos.get('publicidad-1').requisitosIds, ['investigacion-mercados-1']);
+  assert.deepEqual(cursos.get('administracion-produccion').requisitosIds, ['investigacion-operaciones']);
+
+  // Comercio Internacional (IX) -> Mercadotecnia Internacional (X) + Negocios Electronicos (XI); Ecologia (IX) -> Empresas Turisticas (X).
+  assert.deepEqual(
+    cursos.get('comercio-internacional').desbloquea.map((c) => c.id),
+    ['mercadotecnia-internacional', 'negocios-electronicos']
+  );
+  assert.deepEqual(cursos.get('gestion-estrategica-empresas-turisticas').requisitosIds, ['ecologia-empresarial']);
+
+  // Exactamente 6 asignaturas requieren 60% de la carrera aprobada.
+  const cursosPorcentaje = periodos
+    .flatMap((p) => p.cursos)
+    .filter((c) => c.requisitoPorcentaje === 60)
+    .map((c) => c.id);
+  assert.deepEqual(cursosPorcentaje, [
+    'gestion-calidad-total',
+    'ecologia-empresarial',
+    'formulacion-evaluacion-proyectos',
+    'doctrina-social-iglesia',
+    'seminario-administracion',
+    'etica-profesional',
+  ]);
+});
+
+test('getPageContext entrega planEstudio de Gestion y marca la pagina activa en el menu', () => {
+  const ctx = getPageContext('/pagina-03-plan-estudio.html');
+  assert.equal(ctx.planEstudio.resumen.totalAsignaturas, 60);
+  assert.equal(ctx.sitio.nombre, 'Gestión Estratégica de Empresas · UNICAH');
+
+  const actuales = ctx.menu.flatMap((g) => g.enlaces).filter((e) => e.actual);
+  assert.deepEqual(
+    actuales.map((e) => e.href),
+    ['pagina-03-plan-estudio.html']
+  );
+});

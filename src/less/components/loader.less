@@ -1,0 +1,75 @@
+// Pantalla de carga con brujula estrategica (Loader.hbs + js/loader.js)
+
+.carga {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: @azul-oscuro;
+  transition: opacity 0.6s ease, visibility 0s 0.6s;
+
+  &--oculta {
+    opacity: 0;
+    visibility: hidden;
+  }
+
+  &__contenido {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1.2rem;
+  }
+
+  &__emblema {
+    display: block;
+    overflow: visible;
+  }
+
+  &__aro-externo {
+    fill: none;
+    stroke: fade(@blanco, 28%);
+    stroke-width: 2;
+    stroke-dasharray: 10 6;
+  }
+
+  &__brujula {
+    animation: carga-giro 3.2s linear infinite;
+  }
+
+  &__aguja-principal {
+    fill: @resaltado;
+  }
+
+  &__aguja-secundaria {
+    fill: fade(@blanco, 82%);
+  }
+
+  &__aguja-lateral {
+    fill: fade(@resaltado, 48%);
+  }
+
+  &__centro {
+    fill: @dorado;
+  }
+
+  &__texto {
+    font-size: 1rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: @blanco;
+  }
+}
+
+@keyframes carga-giro {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .carga__brujula {
+    animation: none;
+  }
+}

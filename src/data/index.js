@@ -1,0 +1,23 @@
+import { sitio, menu, redes } from './site.js';
+import { planEstudio } from './plan-estudio.js';
+
+// Vite llama a esta funcion por cada pagina (pagePath: "/index.html").
+// Devuelve lo que las plantillas Handlebars pueden usar.
+const getPageContext = (pagePath) => {
+  const archivo = pagePath.replace(/^\//, '');
+
+  return {
+    sitio,
+    redes,
+    planEstudio,
+    menu: menu.map((grupo) => ({
+      ...grupo,
+      enlaces: grupo.enlaces.map((enlace) => ({
+        ...enlace,
+        actual: enlace.href === archivo,
+      })),
+    })),
+  };
+};
+
+export default getPageContext;
