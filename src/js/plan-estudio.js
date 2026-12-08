@@ -100,7 +100,7 @@ export function iniciarPlanEstudio() {
   const malla = document.getElementById('plan-malla');
   if (!malla) return;
 
-  const totalAsignaturas = Number(malla.dataset.totalAsignaturas) || 66;
+  const totalAsignaturas = Number(malla.dataset.totalAsignaturas) || 68;
   const totalElectivas = Number(malla.dataset.totalElectivas) || 3;
   const totalCursosAcademicos = Number(malla.dataset.totalCursosAcademicos) || totalAsignaturas + totalElectivas;
   const totalCreditos = Number(malla.dataset.totalCreditos) || 208;

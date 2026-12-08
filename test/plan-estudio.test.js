@@ -11,18 +11,18 @@ test('la imagen de fondo del hero de plan de estudio existe en public/', () => {
   assert.ok(existsSync(resolve(raiz, 'public', resumen.heroImagen)), `no existe ${resumen.heroImagen}`);
 });
 
-test('el plan tiene 66 asignaturas (60 de carrera + 4 ingles + 2 seminarios), 3 electivas en 12 periodos y 208 creditos', () => {
+test('el plan tiene 68 asignaturas (60 de carrera + 4 ingles + 4 seminarios), 3 electivas en 12 periodos y 208 creditos', () => {
   assert.equal(periodos.length, 12);
-  assert.equal(resumen.totalAsignaturas, 66);
+  assert.equal(resumen.totalAsignaturas, 68);
   assert.equal(resumen.totalElectivas, 3);
-  assert.equal(resumen.totalCursosAcademicos, 69);
+  assert.equal(resumen.totalCursosAcademicos, 71);
   assert.equal(resumen.totalCreditos, 208);
   assert.equal(timeline.length, 13);
   assert.equal(practica.periodo, 13);
   assert.equal(practica.esPractica, true);
 
   const periodosSeis = periodos.filter((p) => p.esSeisColumnas).map((p) => p.romano);
-  assert.deepEqual(periodosSeis, ['I', 'IV', 'V', 'VI', 'IX']);
+  assert.deepEqual(periodosSeis, ['I', 'IV', 'V', 'VI', 'IX', 'XI', 'XII']);
 
   const periodosSiete = periodos.filter((p) => p.esSieteColumnas).map((p) => p.romano);
   assert.deepEqual(periodosSiete, ['II', 'III']);
@@ -153,12 +153,15 @@ test('los requisitos oficiales, multi-requisitos y los 6 cursos de 60% carrera c
     'etica-profesional',
   ]);
 
-  // Cadena de Ingles I-IV (6 creditos c/u) y seminarios sin creditos (Iniciacion en I, Padres en II; sin Madurez).
+  // Cadena de Ingles I-IV (6 creditos c/u) y los 4 seminarios sin creditos (Iniciacion I, Padres II, Vida Profesional XI, Madurez XII).
   assert.equal(cursos.get('seminario-iniciacion').periodo, 1);
   assert.equal(cursos.get('seminario-iniciacion').creditosEtiqueta, 'Sin créditos');
   assert.equal(cursos.get('seminario-padres').periodo, 2);
   assert.equal(cursos.get('seminario-padres').creditosEtiqueta, 'Sin créditos');
-  assert.equal(cursos.get('seminario-madurez'), undefined);
+  assert.equal(cursos.get('seminario-vida-profesional').periodo, 11);
+  assert.equal(cursos.get('seminario-vida-profesional').creditosEtiqueta, 'Sin créditos');
+  assert.equal(cursos.get('seminario-madurez').periodo, 12);
+  assert.equal(cursos.get('seminario-madurez').creditosEtiqueta, 'Sin créditos');
   assert.equal(cursos.get('ingles-1').periodo, 2);
   assert.equal(cursos.get('ingles-1').creditos, 6);
   assert.deepEqual(cursos.get('ingles-1').desbloquea.map((c) => c.id), ['ingles-2']);
@@ -170,7 +173,7 @@ test('los requisitos oficiales, multi-requisitos y los 6 cursos de 60% carrera c
 
 test('getPageContext entrega planEstudio de Gestion y los datos del sitio', () => {
   const ctx = getPageContext('/pagina-03-plan-estudio.html');
-  assert.equal(ctx.planEstudio.resumen.totalAsignaturas, 66);
+  assert.equal(ctx.planEstudio.resumen.totalAsignaturas, 68);
   assert.equal(ctx.sitio.nombre, 'Gestión Estratégica de Empresas · UNICAH');
   assert.equal(ctx.menu, undefined);
 });
