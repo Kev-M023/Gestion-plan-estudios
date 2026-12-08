@@ -219,10 +219,7 @@ export function iniciarPlanEstudio() {
   const academicasAprobadas = () =>
     tarjetas.filter((t) => t.dataset.practica !== 'true' && esAprobada(t.dataset.cursoId));
 
-  const esDisponible = (tarjeta, porcentajeCarrera = calcularPorcentajeCarrera()) => {
-    const id = tarjeta.dataset.cursoId;
-    if (esAprobada(id)) return false;
-
+  const requisitosDirectosCumplidos = (tarjeta, porcentajeCarrera = calcularPorcentajeCarrera()) => {
     if (tarjeta.dataset.practica === 'true') {
       return academicasAprobadas().length >= totalCursosAcademicos;
     }
@@ -232,9 +229,89 @@ export function iniciarPlanEstudio() {
       return false;
     }
 
-    const reqIds = requisitosPorId.get(id) || [];
+    const reqIds = requisitosPorId.get(tarjeta.dataset.cursoId) || [];
     return reqIds.every((reqId) => esAprobada(reqId));
   };
+
+  const esDisponible = (tarjeta, porcentajeCarrera = calcularPorcentajeCarrera()) => {
+    const id = tarjeta.dataset.cursoId;
+    if (esAprobada(id)) return false;
+    if (!requisitosDirectosCumplidos(tarjeta, porcentajeCarrera)) return false;
+
+    const correqId = tarjeta.dataset.correquisitoId;
+    if (correqId && !esAprobada(correqId)) {
+      const correqTarjeta = tarjetaPorId.get(correqId);
+      if (correqTarjeta && !requisitosDirectosCumplidos(correqTarjeta, porcentajeCarrera)) {
+        return false;
+      }
+    }
+
+    return true;
+  };
+
+  function obtenerMotivoBloqueo(tarjeta) {
+    const nombre = tarjeta.dataset.nombre;
+    if (tarjeta.dataset.practica === 'true') {
+      return 'Para marcar Práctica Profesional Supervisada debes aprobar todas las asignaturas del plan.';
+    }
+
+    const porcentaje = calcularPorcentajeCarrera();
+    const evaluar = [tarjeta];
+    const correqId = tarjeta.dataset.correquisitoId;
+    if (correqId && tarjetaPorId.has(correqId)) {
+      evaluar.push(tarjetaPorId.get(correqId));
+    }
+
+    const faltantes = [];
+    let porcentajeNecesario = 0;
+
+    for (const item of evaluar) {
+      const reqIds = requisitosPorId.get(item.dataset.cursoId) || [];
+      for (const reqId of reqIds) {
+        if (!esAprobada(reqId)) {
+          const reqNombre = tarjetaPorId.get(reqId)?.dataset.nombre || reqId;
+          if (!faltantes.includes(reqNombre)) faltantes.push(reqNombre);
+        }
+      }
+      const reqPorc = Number(item.dataset.requisitoPorcentaje) || 0;
+      if (reqPorc > 0 && porcentaje < reqPorc) {
+        porcentajeNecesario = Math.max(porcentajeNecesario, reqPorc);
+      }
+    }
+
+    if (faltantes.length > 0 && porcentajeNecesario > 0) {
+      return `Para marcar ${nombre} necesitas aprobar ${faltantes.join(', ')} y tener ${porcentajeNecesario}% de la carrera (llevas ${porcentaje}%).`;
+    }
+    if (faltantes.length > 0) {
+      return `Para marcar ${nombre} primero debes aprobar: ${faltantes.join(', ')}.`;
+    }
+    if (porcentajeNecesario > 0) {
+      return `Para marcar ${nombre} necesitas ${porcentajeNecesario}% de la carrera aprobada (llevas ${porcentaje}%).`;
+    }
+    return `${nombre} requiere aprobar sus requisitos previos.`;
+  }
+
+  function limpiarAvanceInvalido(excluirIds = new Set()) {
+    const eliminadas = [];
+    let cambio = true;
+    while (cambio) {
+      cambio = false;
+      const porcentaje = calcularPorcentajeCarrera();
+      for (const tarjeta of tarjetas) {
+        const id = tarjeta.dataset.cursoId;
+        if (!esAprobada(id)) continue;
+
+        const correqId = tarjeta.dataset.correquisitoId;
+        const faltaCorreq = Boolean(correqId && !esAprobada(correqId));
+        if (!requisitosDirectosCumplidos(tarjeta, porcentaje) || faltaCorreq) {
+          delete avance[id];
+          if (!excluirIds.has(id)) eliminadas.push(tarjeta.dataset.nombre);
+          cambio = true;
+        }
+      }
+    }
+    return eliminadas;
+  }
 
   // Obtiene toda la cadena de ancestros (multi-requisito) y descendientes de un curso.
   function obtenerCadena(cursoId) {
@@ -290,9 +367,14 @@ export function iniciarPlanEstudio() {
 
       const botonCheck = tarjeta.querySelector('.plan-curso__check');
       botonCheck.setAttribute('aria-pressed', String(aprobada));
+      botonCheck.setAttribute('aria-disabled', String(bloqueada));
       botonCheck.setAttribute(
         'aria-label',
-        aprobada ? `Quitar ${tarjeta.dataset.nombre} de aprobadas` : `Marcar ${tarjeta.dataset.nombre} como aprobada`
+        aprobada
+          ? `Quitar ${tarjeta.dataset.nombre} de aprobadas`
+          : bloqueada
+            ? `${tarjeta.dataset.nombre} bloqueada: requiere previa`
+            : `Marcar ${tarjeta.dataset.nombre} como aprobada`
       );
 
       if (!esPractica) {
@@ -1112,8 +1194,14 @@ export function iniciarPlanEstudio() {
       }
     }
 
-    modalToggle.textContent = aprobada ? 'Quitar de aprobadas' : 'Marcar como aprobada';
+    modalToggle.disabled = !aprobada && !disponible;
+    modalToggle.textContent = aprobada
+      ? 'Quitar de aprobadas'
+      : disponible
+        ? 'Marcar como aprobada'
+        : 'Bloqueada · Requiere previa';
     modalToggle.classList.toggle('plan-modal__toggle--aprobada', aprobada);
+    modalToggle.classList.toggle('plan-modal__toggle--bloqueada', !aprobada && !disponible);
   }
 
   function abrirModal(tarjeta, disparador) {
@@ -1147,10 +1235,15 @@ export function iniciarPlanEstudio() {
 
   function alternarAprobacion(cursoId) {
     const tarjeta = tarjetaPorId.get(cursoId);
-    const correqId = tarjeta?.dataset.correquisitoId;
+    if (!tarjeta) return;
+    const correqId = tarjeta.dataset.correquisitoId;
     const marcando = !esAprobada(cursoId);
 
     if (marcando) {
+      if (!esDisponible(tarjeta)) {
+        mostrarAviso(obtenerMotivoBloqueo(tarjeta));
+        return;
+      }
       avance[cursoId] = true;
       if (correqId) avance[correqId] = true;
     } else {
@@ -1158,19 +1251,29 @@ export function iniciarPlanEstudio() {
       if (correqId) delete avance[correqId];
     }
 
+    const excluidas = new Set([cursoId]);
+    if (correqId) excluidas.add(correqId);
+    const cascada = marcando ? [] : limpiarAvanceInvalido(excluidas);
+
     guardarAvance(avance);
     actualizarEstadosTarjetas();
     aplicarFiltros();
     redibujarLineas(marcando ? cursoId : false);
 
-    if (correqId && tarjeta) {
+    if (marcando && correqId) {
       const nombre = tarjeta.dataset.nombre;
       const correqNombre = tarjeta.dataset.correquisitoNombre;
-      mostrarAviso(
-        marcando
-          ? `Al llevar ${nombre} también debes llevar ${correqNombre} (ambas marcadas).`
-          : `Se desmarcaron ${nombre} y ${correqNombre} porque deben llevarse juntas.`
-      );
+      mostrarAviso(`Al llevar ${nombre} también debes llevar ${correqNombre} (ambas marcadas).`);
+    } else if (!marcando && (correqId || cascada.length > 0)) {
+      const nombre = tarjeta.dataset.nombre;
+      const partes = [];
+      if (correqId) {
+        partes.push(`junto con ${tarjeta.dataset.correquisitoNombre}`);
+      }
+      if (cascada.length > 0) {
+        partes.push(`y ${cascada.length} dependiente(s) (${cascada.join(', ')})`);
+      }
+      mostrarAviso(`Se desmarcó ${nombre} ${partes.join(' ')}.`);
     }
 
     if (cursoModalId && tarjetaPorId.has(cursoModalId)) {
@@ -1306,6 +1409,9 @@ export function iniciarPlanEstudio() {
 
   // Inicializacion
   registrarMarcadoresColores();
+  if (limpiarAvanceInvalido().length > 0) {
+    guardarAvance(avance);
+  }
   aplicarVista();
   actualizarEstadosTarjetas();
   aplicarFiltros();
