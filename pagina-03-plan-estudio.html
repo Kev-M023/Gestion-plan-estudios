@@ -155,7 +155,7 @@
                 <span class="plan-periodo__creditos">{{creditosPeriodo}} créditos</span>
             </header>
 
-            <div class="plan-periodo__cursos{{#if esSeisColumnas}} plan-periodo__cursos--seis{{/if}}">
+            <div class="plan-periodo__cursos{{#if esSeisColumnas}} plan-periodo__cursos--seis{{/if}}{{#if esSieteColumnas}} plan-periodo__cursos--siete{{/if}}">
                 {{#each cursos}}
                 {{> PlanCurso}}
                 {{/each}}

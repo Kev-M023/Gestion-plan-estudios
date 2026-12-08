@@ -43,6 +43,9 @@ const COLOR_POR_ORIGEN = {
   'ecologia-empresarial': 'amarillo',
   'control-estadistico-calidad': 'verde',
   'formulacion-evaluacion-proyectos': 'indigo',
+  'ingles-1': 'turquesa',
+  'ingles-2': 'azul',
+  'ingles-3': 'indigo',
 };
 
 const CLAVES_COLOR = Object.keys(COLORES_ARISTA);
@@ -97,10 +100,10 @@ export function iniciarPlanEstudio() {
   const malla = document.getElementById('plan-malla');
   if (!malla) return;
 
-  const totalAsignaturas = Number(malla.dataset.totalAsignaturas) || 60;
+  const totalAsignaturas = Number(malla.dataset.totalAsignaturas) || 66;
   const totalElectivas = Number(malla.dataset.totalElectivas) || 3;
   const totalCursosAcademicos = Number(malla.dataset.totalCursosAcademicos) || totalAsignaturas + totalElectivas;
-  const totalCreditos = Number(malla.dataset.totalCreditos) || 184;
+  const totalCreditos = Number(malla.dataset.totalCreditos) || 208;
 
   const controles = document.getElementById('plan-controles');
   const barraRol = document.getElementById('plan-barra-rol');
@@ -1046,6 +1049,8 @@ export function iniciarPlanEstudio() {
       modalCreditos.textContent = 'Etapa final del plan académico';
     } else if (esElectiva) {
       modalCreditos.textContent = 'Asignatura electiva';
+    } else if (Number(tarjeta.dataset.creditos) === 0) {
+      modalCreditos.textContent = 'Seminario · Sin créditos académicos';
     } else {
       modalCreditos.textContent = `${tarjeta.dataset.creditos} créditos académicos`;
     }

@@ -761,6 +761,42 @@ body:has(.plan) {
       }
     }
 
+    &--siete {
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 8px;
+
+      .plan-curso__trigger {
+        padding: 9px 2px 9px 8px;
+      }
+
+      .plan-curso__creditos {
+        font-size: 0.6rem;
+      }
+
+      .plan-curso__abre {
+        padding: 1px 5px;
+        font-size: 0.62rem;
+      }
+
+      .plan-curso__nombre {
+        font-size: 0.74rem;
+      }
+
+      .plan-curso__requisito {
+        font-size: 0.68rem;
+      }
+
+      .plan-curso__check {
+        width: 30px;
+        padding: 0 3px;
+      }
+
+      .plan-curso__aro {
+        width: 22px;
+        height: 22px;
+      }
+    }
+
     &--practica {
       width: 100%;
       max-width: 620px;
@@ -1236,7 +1272,8 @@ body:has(.plan) {
     }
 
     &__cursos,
-    &__cursos--seis {
+    &__cursos--seis,
+    &__cursos--siete {
       grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 12px;
 
@@ -1343,7 +1380,8 @@ body:has(.plan) {
     }
 
     &__cursos,
-    &__cursos--seis {
+    &__cursos--seis,
+    &__cursos--siete {
       grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 10px;
 
@@ -1356,7 +1394,8 @@ body:has(.plan) {
 
 @media (max-width: @plan-grid-movil) {
   .plan-periodo__cursos,
-  .plan-periodo__cursos--seis {
+  .plan-periodo__cursos--seis,
+  .plan-periodo__cursos--siete {
     grid-template-columns: 1fr;
   }
 
@@ -1409,7 +1448,7 @@ body:has(.plan) {
   }
 
   .plan-malla {
-    width: 1240px;
+    width: 1280px;
     max-width: none;
     padding: 12px 72px 72px;
   }
@@ -1453,6 +1492,11 @@ body:has(.plan) {
   .plan-periodo__cursos--seis {
     grid-template-columns: repeat(6, minmax(0, 1fr));
     gap: 10px;
+  }
+
+  .plan-periodo__cursos--siete {
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 8px;
   }
 
   .plan-periodo__cursos--practica {

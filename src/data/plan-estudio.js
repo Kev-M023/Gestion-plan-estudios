@@ -1,5 +1,5 @@
 // Datos oficiales del Plan de Estudio de Licenciatura en Gestión Estratégica de Empresas UNICAH.
-// Fuente: malla curricular oficial UNICAH (60 asignaturas con créditos + 3 electivas en 12 períodos + Período XIII Práctica Profesional Supervisada).
+// Fuente: malla curricular oficial UNICAH (66 asignaturas: 60 de carrera + 4 módulos de inglés + 2 seminarios, más 3 electivas en 12 períodos + Período XIII Práctica Profesional Supervisada).
 // Editar aquí actualiza automáticamente la página, contadores, requisitos y pruebas.
 
 const periodosBase = [
@@ -12,6 +12,7 @@ const periodosBase = [
       { id: 'sociologia', nombre: 'Sociología', creditos: 3 },
       { id: 'informatica-1', nombre: 'Informática I', creditos: 3 },
       { id: 'filosofia', nombre: 'Filosofía', creditos: 3 },
+      { id: 'seminario-iniciacion', nombre: 'Seminario de Iniciación', creditos: 0 },
     ],
   },
   {
@@ -23,6 +24,8 @@ const periodosBase = [
       { id: 'pre-calculo', nombre: 'Pre-Cálculo', creditos: 4, requisitosIds: ['matematicas'] },
       { id: 'informatica-2', nombre: 'Informática II', creditos: 3, requisitosIds: ['informatica-1'] },
       { id: 'hombre-frente-vida', nombre: 'El Hombre Frente a la Vida', creditos: 3 },
+      { id: 'ingles-1', nombre: 'Módulo I Inglés', creditos: 6 },
+      { id: 'seminario-padres', nombre: 'Seminario de Padres', creditos: 0 },
     ],
   },
   {
@@ -35,6 +38,7 @@ const periodosBase = [
       { id: 'administracion-1', nombre: 'Administración I', creditos: 3 },
       { id: 'historia-honduras', nombre: 'Historia de Honduras', creditos: 3 },
       { id: 'electiva-1', nombre: 'Electiva I', creditos: null, esElectiva: true },
+      { id: 'ingles-2', nombre: 'Módulo II Inglés', creditos: 6, requisitosIds: ['ingles-1'] },
     ],
   },
   {
@@ -56,6 +60,7 @@ const periodosBase = [
       { id: 'matematicas-financiera', nombre: 'Matemáticas Financiera', creditos: 3, requisitosIds: ['matematicas'] },
       { id: 'administracion-2', nombre: 'Administración II', creditos: 3, requisitosIds: ['administracion-1'] },
       { id: 'psicologia-empresarial', nombre: 'Psicología Empresarial', creditos: 3, requisitosIds: ['administracion-1'] },
+      { id: 'ingles-3', nombre: 'Módulo III Inglés', creditos: 6, requisitosIds: ['ingles-2'] },
     ],
   },
   {
@@ -82,6 +87,7 @@ const periodosBase = [
         creditos: 3,
         requisitosIds: ['administracion-1'],
       },
+      { id: 'ingles-4', nombre: 'Módulo IV Inglés', creditos: 6, requisitosIds: ['ingles-3'] },
     ],
   },
   {
@@ -340,6 +346,7 @@ export const periodos = periodosBase.map((periodo) => {
     const requisitoPorcentaje = Number(curso.requisitoPorcentaje) || 0;
     const desbloquea = dependientesPorCurso.get(curso.id) || [];
     const esElectiva = Boolean(curso.esElectiva);
+    const creditosValor = Number(curso.creditos) || 0;
 
     let requisitoResumen = '';
     if (requisitos.length > 0 && requisitoPorcentaje > 0) {
@@ -357,7 +364,7 @@ export const periodos = periodosBase.map((periodo) => {
       id: curso.id,
       nombre: curso.nombre,
       creditos: curso.creditos,
-      creditosEtiqueta: esElectiva ? 'Electiva' : `${curso.creditos} créditos`,
+      creditosEtiqueta: esElectiva ? 'Electiva' : creditosValor === 0 ? 'Sin créditos' : `${curso.creditos} créditos`,
       periodo: periodo.numero,
       periodoRomano: periodo.romano,
       esPractica: false,
@@ -387,6 +394,7 @@ export const periodos = periodosBase.map((periodo) => {
     etiqueta: `Período ${periodo.romano}`,
     creditosPeriodo,
     esSeisColumnas: cursos.length === 6,
+    esSieteColumnas: cursos.length === 7,
     cursos,
   };
 });
