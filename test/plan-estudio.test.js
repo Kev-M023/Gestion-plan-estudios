@@ -152,14 +152,9 @@ test('los requisitos oficiales, multi-requisitos y los 6 cursos de 60% carrera c
   ]);
 });
 
-test('getPageContext entrega planEstudio de Gestion y marca la pagina activa en el menu', () => {
+test('getPageContext entrega planEstudio de Gestion y los datos del sitio', () => {
   const ctx = getPageContext('/pagina-03-plan-estudio.html');
   assert.equal(ctx.planEstudio.resumen.totalAsignaturas, 60);
   assert.equal(ctx.sitio.nombre, 'Gestión Estratégica de Empresas · UNICAH');
-
-  const actuales = ctx.menu.flatMap((g) => g.enlaces).filter((e) => e.actual);
-  assert.deepEqual(
-    actuales.map((e) => e.href),
-    ['pagina-03-plan-estudio.html']
-  );
+  assert.equal(ctx.menu, undefined);
 });

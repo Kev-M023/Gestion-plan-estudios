@@ -8,34 +8,6 @@ export const sitio = {
   unicah: 'https://www.unicah.edu/',
 };
 
-// Menu de hamburguesa: grupos con sus enlaces. La pagina actual se marca sola.
-export const menu = [
-  {
-    categoria: 'SOBRE LA CARRERA',
-    enlaces: [
-      { texto: 'Inicio', href: 'index.html' },
-      { texto: 'Sobre la Carrera', href: 'pagina-02-carrera.html' },
-      { texto: 'Plan de Estudio', href: 'pagina-03-plan-estudio.html' },
-    ],
-  },
-  {
-    categoria: 'COMUNIDAD',
-    enlaces: [
-      { texto: 'Únete / Vida Estudiantil', href: 'pagina-04-vida-estudiantil.html' },
-      { texto: 'Galería', href: 'pagina-05-galeria.html' },
-    ],
-  },
-  {
-    categoria: 'RECURSOS',
-    enlaces: [
-      { texto: 'Blog', href: 'pagina-06-blog.html' },
-      { texto: 'Contacto', href: 'pagina-07-contacto.html' },
-      { texto: 'Súmate', href: 'pagina-08-sumate.html' },
-      { texto: 'Preguntas Frecuentes', href: 'pagina-09-preguntas.html' },
-    ],
-  },
-];
-
 // Redes del pie de pagina.
 export const redes = [
   { texto: 'WhatsApp', href: sitio.whatsapp, icono: 'img/compartido/Logo de Wha.png' },
