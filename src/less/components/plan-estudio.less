@@ -797,6 +797,49 @@ body:has(.plan) {
       }
     }
 
+    &--ocho {
+      grid-template-columns: repeat(8, minmax(0, 1fr));
+      gap: 6px;
+
+      .plan-curso__trigger {
+        padding: 8px 2px 8px 7px;
+      }
+
+      .plan-curso__creditos {
+        font-size: 0.56rem;
+      }
+
+      .plan-curso__abre {
+        padding: 1px 4px;
+        font-size: 0.58rem;
+      }
+
+      .plan-curso__nombre {
+        font-size: 0.7rem;
+        line-height: 1.22;
+      }
+
+      .plan-curso__requisito,
+      .plan-curso__correquisito {
+        font-size: 0.64rem;
+      }
+
+      .plan-curso__check {
+        width: 26px;
+        padding: 0 2px;
+      }
+
+      .plan-curso__aro {
+        width: 20px;
+        height: 20px;
+      }
+
+      .plan-curso__check-icono {
+        width: 11px;
+        height: 11px;
+      }
+    }
+
     &--practica {
       width: 100%;
       max-width: 620px;
@@ -1329,7 +1372,8 @@ body:has(.plan) {
 
     &__cursos,
     &__cursos--seis,
-    &__cursos--siete {
+    &__cursos--siete,
+    &__cursos--ocho {
       grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 12px;
 
@@ -1437,7 +1481,8 @@ body:has(.plan) {
 
     &__cursos,
     &__cursos--seis,
-    &__cursos--siete {
+    &__cursos--siete,
+    &__cursos--ocho {
       grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 10px;
 
@@ -1451,7 +1496,8 @@ body:has(.plan) {
 @media (max-width: @plan-grid-movil) {
   .plan-periodo__cursos,
   .plan-periodo__cursos--seis,
-  .plan-periodo__cursos--siete {
+  .plan-periodo__cursos--siete,
+  .plan-periodo__cursos--ocho {
     grid-template-columns: 1fr;
   }
 
@@ -1504,7 +1550,7 @@ body:has(.plan) {
   }
 
   .plan-malla {
-    width: 1280px;
+    width: 1340px;
     max-width: none;
     padding: 12px 72px 72px;
   }
@@ -1553,6 +1599,11 @@ body:has(.plan) {
   .plan-periodo__cursos--siete {
     grid-template-columns: repeat(7, minmax(0, 1fr));
     gap: 8px;
+  }
+
+  .plan-periodo__cursos--ocho {
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+    gap: 6px;
   }
 
   .plan-periodo__cursos--practica {

@@ -100,7 +100,7 @@ export function iniciarPlanEstudio() {
   const malla = document.getElementById('plan-malla');
   if (!malla) return;
 
-  const totalAsignaturas = Number(malla.dataset.totalAsignaturas) || 68;
+  const totalAsignaturas = Number(malla.dataset.totalAsignaturas) || 71;
   const totalElectivas = Number(malla.dataset.totalElectivas) || 3;
   const totalCursosAcademicos = Number(malla.dataset.totalCursosAcademicos) || totalAsignaturas + totalElectivas;
   const totalCreditos = Number(malla.dataset.totalCreditos) || 208;
@@ -1135,7 +1135,12 @@ export function iniciarPlanEstudio() {
     } else if (esElectiva) {
       modalCreditos.textContent = 'Asignatura electiva';
     } else if (Number(tarjeta.dataset.creditos) === 0) {
-      modalCreditos.textContent = 'Seminario · Sin créditos académicos';
+      const nombre = tarjeta.dataset.nombre || '';
+      modalCreditos.textContent = nombre.startsWith('Seminario')
+        ? 'Seminario · Sin créditos académicos'
+        : nombre.startsWith('Coprogramática')
+          ? 'Actividad coprogramática · Sin créditos académicos'
+          : 'Sin créditos académicos';
     } else {
       modalCreditos.textContent = `${tarjeta.dataset.creditos} créditos académicos`;
     }

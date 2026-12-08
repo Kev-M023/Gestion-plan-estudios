@@ -1,5 +1,5 @@
 // Datos oficiales del Plan de Estudio de Licenciatura en Gestión Estratégica de Empresas UNICAH.
-// Fuente: malla curricular oficial UNICAH (68 asignaturas: 60 de carrera + 4 módulos de inglés + 4 seminarios, más 3 electivas en 12 períodos + Período XIII Práctica Profesional Supervisada).
+// Fuente: malla curricular oficial UNICAH (71 asignaturas: 60 de carrera + 4 módulos de inglés + 4 seminarios + 3 coprogramáticas, más 3 electivas en 12 períodos + Período XIII Práctica Profesional Supervisada).
 // Editar aquí actualiza automáticamente la página, contadores, requisitos y pruebas.
 
 const periodosBase = [
@@ -26,6 +26,7 @@ const periodosBase = [
       { id: 'hombre-frente-vida', nombre: 'El Hombre Frente a la Vida', creditos: 3 },
       { id: 'ingles-1', nombre: 'Módulo I Inglés', creditos: 6 },
       { id: 'seminario-padres', nombre: 'Seminario de Padres', creditos: 0 },
+      { id: 'coprogramatica-1', nombre: 'Coprogramática I', creditos: 0 },
     ],
   },
   {
@@ -39,6 +40,7 @@ const periodosBase = [
       { id: 'historia-honduras', nombre: 'Historia de Honduras', creditos: 3 },
       { id: 'electiva-1', nombre: 'Electiva I', creditos: null, esElectiva: true },
       { id: 'ingles-2', nombre: 'Módulo II Inglés', creditos: 6, requisitosIds: ['ingles-1'] },
+      { id: 'coprogramatica-2', nombre: 'Coprogramática II', creditos: 0 },
     ],
   },
   {
@@ -61,6 +63,7 @@ const periodosBase = [
       { id: 'administracion-2', nombre: 'Administración II', creditos: 3, requisitosIds: ['administracion-1'] },
       { id: 'psicologia-empresarial', nombre: 'Psicología Empresarial', creditos: 3, requisitosIds: ['administracion-1'] },
       { id: 'ingles-3', nombre: 'Módulo III Inglés', creditos: 6, requisitosIds: ['ingles-2'] },
+      { id: 'coprogramatica-3', nombre: 'Coprogramática III', creditos: 0 },
     ],
   },
   {
@@ -425,6 +428,7 @@ export const periodos = periodosBase.map((periodo) => {
     creditosPeriodo,
     esSeisColumnas: cursos.length === 6,
     esSieteColumnas: cursos.length === 7,
+    esOchoColumnas: cursos.length === 8,
     cursos,
   };
 });
