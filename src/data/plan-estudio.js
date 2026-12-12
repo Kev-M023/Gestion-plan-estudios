@@ -175,7 +175,7 @@ const periodosBase = [
     numero: 9,
     romano: 'IX',
     cursos: [
-      { id: 'gestion-calidad-total', nombre: 'Gestión de la Calidad Total', creditos: 3, requisitoPorcentaje: 60 },
+      { id: 'gestion-calidad-total', nombre: 'Gestión de la Calidad Total', creditos: 3 },
       {
         id: 'administracion-produccion',
         nombre: 'Administración de la Producción',
@@ -194,7 +194,7 @@ const periodosBase = [
         creditos: 3,
         requisitosIds: ['negociacion-internacional-franquicias'],
       },
-      { id: 'ecologia-empresarial', nombre: 'Ecología Empresarial', creditos: 3, requisitoPorcentaje: 60 },
+      { id: 'ecologia-empresarial', nombre: 'Ecología Empresarial', creditos: 3 },
       { id: 'electiva-3', nombre: 'Electiva III', creditos: null, esElectiva: true },
     ],
   },
@@ -248,7 +248,6 @@ const periodosBase = [
         id: 'formulacion-evaluacion-proyectos',
         nombre: 'Formulación y Evaluación de Proyectos',
         creditos: 3,
-        requisitoPorcentaje: 60,
       },
       {
         id: 'tecnicas-estrategias-negociacion',
@@ -262,7 +261,7 @@ const periodosBase = [
         creditos: 3,
         requisitosIds: ['comercio-internacional'],
       },
-      { id: 'doctrina-social-iglesia', nombre: 'Doctrina Social de la Iglesia', creditos: 3, requisitoPorcentaje: 60 },
+      { id: 'doctrina-social-iglesia', nombre: 'Doctrina Social de la Iglesia', creditos: 3 },
       { id: 'seminario-vida-profesional', nombre: 'Seminario de la Vida Profesional', creditos: 0 },
     ],
   },
@@ -270,7 +269,7 @@ const periodosBase = [
     numero: 12,
     romano: 'XII',
     cursos: [
-      { id: 'seminario-administracion', nombre: 'Seminario de Administración', creditos: 3, requisitoPorcentaje: 60 },
+      { id: 'seminario-administracion', nombre: 'Seminario de Administración', creditos: 3 },
       {
         id: 'gerencia-estrategica-proyectos',
         nombre: 'Gerencia Estratégica de Proyectos',
@@ -289,7 +288,7 @@ const periodosBase = [
         creditos: 3,
         requisitosIds: ['administracion-financiera-2'],
       },
-      { id: 'etica-profesional', nombre: 'Ética Profesional', creditos: 3, requisitoPorcentaje: 60 },
+      { id: 'etica-profesional', nombre: 'Ética Profesional', creditos: 3 },
       { id: 'seminario-madurez', nombre: 'Seminario de Madurez', creditos: 0 },
       {
         id: 'trabajo-educativo-social',

@@ -55,7 +55,7 @@ test('todos los ids de asignaturas son unicos y cada requisito apunta a un perio
   assert.equal(totalAristas, 50);
 });
 
-test('los requisitos oficiales, multi-requisitos y los 6 cursos de 60% carrera coinciden con la malla UNICAH', () => {
+test('los requisitos oficiales y multi-requisitos coinciden con la malla UNICAH', () => {
   const cursos = new Map(periodos.flatMap((p) => p.cursos).map((c) => [c.id, c]));
 
   // Abanico oficial de Matematicas (I): incluye Matematicas Financiera (IV) y Microeconomia (VI), no Ciencias y Tecnologia.
@@ -142,19 +142,11 @@ test('los requisitos oficiales, multi-requisitos y los 6 cursos de 60% carrera c
   );
   assert.deepEqual(cursos.get('gestion-estrategica-empresas-turisticas').requisitosIds, ['ecologia-empresarial']);
 
-  // Exactamente 6 asignaturas requieren 60% de la carrera aprobada.
+  // Ninguna asignatura exige porcentaje minimo de avance de la carrera.
   const cursosPorcentaje = periodos
     .flatMap((p) => p.cursos)
-    .filter((c) => c.requisitoPorcentaje === 60)
-    .map((c) => c.id);
-  assert.deepEqual(cursosPorcentaje, [
-    'gestion-calidad-total',
-    'ecologia-empresarial',
-    'formulacion-evaluacion-proyectos',
-    'doctrina-social-iglesia',
-    'seminario-administracion',
-    'etica-profesional',
-  ]);
+    .filter((c) => c.requisitoPorcentaje > 0);
+  assert.deepEqual(cursosPorcentaje, []);
 
   // Cadena de Ingles I-IV (6 creditos c/u) y los 4 seminarios sin creditos (Iniciacion I, Padres II, Vida Profesional XI, Madurez XII).
   assert.equal(cursos.get('seminario-iniciacion').periodo, 1);
